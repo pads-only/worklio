@@ -18,7 +18,7 @@
         <div class="min-h-screen bg-background">
             @include('layouts.navigation')
             <!-- Page Content -->
-            <main>
+            <main class="mx-auto max-w-5xl px-4 sm:px-6">
                 <x-toast-container/>
                 {{ $slot }}
             </main>

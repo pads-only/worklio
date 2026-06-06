@@ -18,7 +18,7 @@ class TeamController extends Controller
      */
     public function index(): View
     {
-        Gate::authorize('viewAny', Team::class);
+        // Gate::authorize('viewAny');
 
         $teams = Auth::user()->teams()->with('users')->latest()->get();
 
@@ -28,9 +28,27 @@ class TeamController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function members(Team $team): View
     {
-        //
+        $members = $team->users()->get();
+        return view('team.members', compact('team', 'members'));
+    }
+
+    public function invitations(Team $team): View
+    {
+        Gate::authorize('ownerView',  $team);
+
+        $invitations = $team->invitations()->latest()->get();
+
+        return view('team.invitations', compact('team', 'invitations'));
+    }
+
+    public function settings(Team $team): View
+    {
+        Gate::authorize('ownerView', $team);
+
+        $invitations = $team->invitations()->latest()->get();
+        return view('team.settings', compact('team', 'invitations'));
     }
 
     /**
@@ -57,11 +75,8 @@ class TeamController extends Controller
      */
     public function show(Team $team)
     {
-        Gate::authorize('view', $team);
+        Gate::authorize('view',  $team);
 
-        // if (! $team) {
-        //     redirect()->route('team', strtolower($username));
-        // }
         $projects = $team->projects()->latest()->get();
 
         return view('team.show', compact('team', 'projects'));
@@ -88,7 +103,7 @@ class TeamController extends Controller
             'slug' => str()->slug($request->name) . '-' . str()->random(5),
         ]);
 
-        return redirect()->route('team.show', $team->slug)->with('success', 'Team details has been updated!');
+        return redirect()->route('team.settings', $team->slug)->with('success', 'Team details has been updated!');
     }
 
     /**
