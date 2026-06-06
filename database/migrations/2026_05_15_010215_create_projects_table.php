@@ -21,7 +21,7 @@ return new class extends Migration
             $table->foreignId('owner_id')->constrained('users')->onDelete('cascade');
             $table->timestamps();
 
-            $table->unique(['name', 'owner_id']);
+            $table->unique(['name', 'owner_id', 'team_id']);
         });
     }
 

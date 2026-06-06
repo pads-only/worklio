@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
+use App\Models\Task;
 use App\Models\Team;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,10 +17,31 @@ class ProjectController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Team $team): View
     {
-        //
+        $projects = $team->projects();
+
+        return view('team.project.index', compact('team', 'projects'));
     }
+
+
+    public function tasks(Team $team, Project $project): View
+    {
+        $tasks = $project->tasks()
+            ->latest()
+            ->get()
+            ->groupBy('status');
+
+        return view('team.project.task', [
+            'team' => $team,
+            'project' => $project,
+            'todoTasks' => $tasks->get('todo', collect()),
+            'inProgressTasks' => $tasks->get('in_progress', collect()),
+            'doneTasks' => $tasks->get('done', collect()),
+        ]);
+    }
+
+
 
     /**
      * Show the form for creating a new resource.
@@ -46,7 +68,7 @@ class ProjectController extends Controller
             'description' => $request->description,
         ]);
 
-        return redirect()->route('team.show', $team->slug)->with('success', 'New project has been created!');
+        return redirect()->route('team.project.task', $team->slug)->with('success', 'New project has been created!');
     }
 
     /**
@@ -54,7 +76,9 @@ class ProjectController extends Controller
      */
     public function show(Team $team, Project $project)
     {
-        return view('team.project.show', compact('team', 'project'));
+        $tasksTodo = Task::with('project')->where('project_id', $project->id)->where('status', 'todo')->get();
+
+        return view('team.project.show', compact('team', 'project', 'tasksTodo'));
     }
 
     /**

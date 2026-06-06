@@ -14,6 +14,8 @@ class TeamPolicy
      */
     public function viewAny(User $user): bool
     {
+        // $teams = Team::with('users');
+        // return Auth::check() && $user->where('id', Auth::id())->exists();
         return Auth::check();
     }
 
@@ -23,6 +25,11 @@ class TeamPolicy
     public function view(User $user, Team $team): bool
     {
         return Auth::check() && $team->users()->where('user_id', $user->id)->exists();
+    }
+
+    public function ownerView(User $user, Team $team): bool
+    {
+        return Auth::check() && $team->owner_id === $user->id;
     }
 
     /**
