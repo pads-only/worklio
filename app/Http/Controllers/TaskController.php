@@ -27,6 +27,7 @@ class TaskController extends Controller
     public function create(Team $team, Project $project)
     {
         // Gate::authorize('create');
+        Gate::authorize('create', Task::class);
 
         return view('team.task.create', compact(['team', 'project']));
     }
@@ -37,6 +38,7 @@ class TaskController extends Controller
     public function store(StoreTaskRequest $request, Team $team, Project $project)
     {
         //guard here only owner and authenticated can create task
+        Gate::authorize('create', Task::class);
 
         Task::create([
             'project_id' => $project->id,
@@ -72,9 +74,11 @@ class TaskController extends Controller
      */
     public function update(UpdateTaskRequest $request, Team $team, Project $project)
     {
-        // dd($request->all());
+
         $task = Task::where('id', $request->task_id)->first();
-        // dd($task);
+
+        Gate::authorize('update', $task);
+
         $task->update([
             'name' => $request->name,
             'description' => $request->description,
@@ -84,6 +88,7 @@ class TaskController extends Controller
 
         return redirect()->back()->with('success', 'Task status has been updated!');
     }
+
     public function updateTodo(UpdateTaskRequest $request, Team $team, Project $project, Task $task)
     {
         $task->update(['status' => $request->status]);
@@ -120,6 +125,8 @@ class TaskController extends Controller
      */
     public function destroy()
     {
+        Gate::authorize('delete', Task::class);
+
         $task = Task::where('id', request()->task_id)->first();
 
         $task->delete();

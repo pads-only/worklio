@@ -80,6 +80,9 @@
                     @foreach ($team->users as $member)
 
                         <option value="{{ $member->id }}">
+                            @if ($member->id === Auth::id())
+                                (You)
+                            @endif
                             {{ $member->first_name }}
                             {{ $member->last_name }}
                         </option>

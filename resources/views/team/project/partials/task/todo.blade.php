@@ -20,7 +20,10 @@
 
                     @if ($task->assignee)
                         <p class="text-sm text-muted-foreground">
-                            {{ $task->assignee->first_name }}
+                            @if ($task->assignee->id === Auth::id())
+                                (You)
+                            @endif
+                            {{ $task->assignee->first_name }} {{ $task->assignee->last_name }}
                         </p>
                     @else
                         <button
@@ -91,10 +94,11 @@
                             </form>
                         @endif
 
-                        <div class="border-t border-border my-1"></div>
-
+                        
                         {{-- ASSIGN --}}
-                        <button
+                        @can('update', $task)
+                        <div class="border-t border-border my-1"></div>
+                            <button
                             x-data
                             x-on:click="
                             selectedTask = {
@@ -114,31 +118,32 @@
                             class="w-full px-4 py-2 text-left text-sm hover:bg-muted"
                         >
                             {{ $task->assignee ? 'Reassign Member' : 'Assign Member' }}
-                        </button>
+                            </button>
 
-                        {{-- EDIT --}}
-                        <button
-                            x-data
-                            x-on:click="
-                                selectedTask = @js([
-                                    'id' => $task->id,
-                                    'name' => $task->name,
-                                    'description' => $task->description,
-                                    'status' => $task->status,
-                                    'due_date' => optional($task->due_date)->format('Y-m-d'),
-                                ]);
+                            {{-- EDIT --}}
+                            <button
+                                x-data
+                                x-on:click="
+                                    selectedTask = @js([
+                                        'id' => $task->id,
+                                        'name' => $task->name,
+                                        'description' => $task->description,
+                                        'status' => $task->status,
+                                        'due_date' => optional($task->due_date)->format('Y-m-d'),
+                                    ]);
 
-                                $dispatch('open-modal', 'edit-task');
-                            "
-                            class="w-full px-4 py-2 text-left text-sm hover:bg-muted"
-                        >
-                            Edit
-                        </button>
-
-                        <div class="border-t border-border my-1"></div>
-
+                                    $dispatch('open-modal', 'edit-task');
+                                "
+                                class="w-full px-4 py-2 text-left text-sm hover:bg-muted"
+                            >
+                                Edit
+                            </button>
+                        @endcan
+                        
                         {{-- DELETE --}}
-                        <button
+                        @can('delete', $task)
+                            <div class="border-t border-border my-1"></div>
+                            <button
                             x-on:click="
                             selectedTask = @js([
                                 'id' => $task->id,
@@ -149,9 +154,11 @@
 
                             $dispatch('open-modal', 'confirm-delete-task');"
                             class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-muted"
-                        >
-                            Delete Task
-                        </button>
+                            >
+                                Delete Task
+                            </button>    
+                        @endcan
+                        
 
                     </x-slot>
 

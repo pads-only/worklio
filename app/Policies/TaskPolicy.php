@@ -30,7 +30,8 @@ class TaskPolicy
      */
     public function create(User $user): bool
     {
-        return true;
+        //authenticated user and the owner of the project can create tasks
+        return Auth::user() && $user->teams()->where('team_user.role', 'owner')->exists();
     }
 
     /**
@@ -38,7 +39,7 @@ class TaskPolicy
      */
     public function update(User $user, Task $task): bool
     {
-        return false;
+        return Auth::user() && $user->teams()->where('team_user.role', 'owner')->exists();;
     }
 
     /**
@@ -46,7 +47,7 @@ class TaskPolicy
      */
     public function delete(User $user, Task $task): bool
     {
-        return false;
+        return Auth::user() && $user->teams()->where('team_user.role', 'owner')->exists();;
     }
 
     /**
