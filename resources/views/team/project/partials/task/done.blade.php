@@ -21,7 +21,10 @@
 
                     @if ($task->assignee)
                         <p class="text-sm text-muted-foreground">
-                            {{ $task->assignee->first_name }}
+                            @if ($task->assignee->id === Auth::id())
+                                (You)
+                            @endif
+                            {{ $task->assignee->first_name }} {{ $task->assignee->last_name }}
                         </p>
                     @else
                         <button

@@ -14,9 +14,11 @@
             </p>
         </div>
 
+        @can('create', App\Models\Task::class)    
         <x-link href="{{ route('task.create', [$team->slug, $project->slug]) }}">
             Create Task
         </x-link>
+        @endcan
 
     </div>
 

@@ -25,7 +25,7 @@
     <nav class="flex items-center gap-6 border-b border-border text-sm">
     
         <x-tab-link
-            
+            :href="route('project.show', [$team->slug, $project->slug])"
         >
             Overview
         </x-tab-link>

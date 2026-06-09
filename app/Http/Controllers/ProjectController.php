@@ -25,9 +25,31 @@ class ProjectController extends Controller
     }
 
 
+    // public function tasks(Team $team, Project $project): View
+    // {
+    //     $tasks = $project->tasks()
+    //         ->where('assigned_to', Auth::id())
+    //         ->latest()
+    //         ->get()
+    //         ->groupBy('status');
+
+    //     // dd($tasks);
+
+    //     return view('team.project.task', [
+    //         'team' => $team,
+    //         'project' => $project,
+    //         'todoTasks' => $tasks->get('todo', collect()),
+    //         'inProgressTasks' => $tasks->get('in_progress', collect()),
+    //         'doneTasks' => $tasks->get('done', collect()),
+    //     ]);
+    // }
     public function tasks(Team $team, Project $project): View
     {
         $tasks = $project->tasks()
+            ->when(
+                $project->owner_id !== Auth::id(),
+                fn($query) => $query->where('assigned_to', Auth::id())
+            )
             ->latest()
             ->get()
             ->groupBy('status');

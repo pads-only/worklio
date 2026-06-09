@@ -8,7 +8,7 @@
 
     @forelse ($inProgressTasks as $task)
 
-        <div class="flex items-center justify-between border-b border-border px-4 py-3 transition hover:bg-muted/30 last:border-none">
+        <div class="flex items-center justify-between border-b border-border px-4 py-3 transition hover:bg-muted/30 last:border-none">  
 
             <div class="flex items-center gap-3">
 
@@ -21,7 +21,10 @@
 
                     @if ($task->assignee)
                         <p class="text-sm text-muted-foreground">
-                            {{ $task->assignee->first_name }}
+                            @if ($task->assignee->id === Auth::id())
+                                (You)
+                            @endif
+                            {{ $task->assignee->first_name }} {{ $task->assignee->last_name }}
                         </p>
                     @else
                         <button
