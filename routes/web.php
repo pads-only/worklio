@@ -60,4 +60,6 @@ Route::middleware('auth')->prefix('app')->group(function () {
     Route::patch('/team/{team:slug}/projects/{project:slug}/task/{task:slug}/done', [TaskController::class, 'updateDone'])->name('task.update.done');
     Route::patch('/team/{team:slug}/projects/{project:slug}/task/assign', [TaskController::class, 'updateAssign'])->name('task.update.assign');
     Route::delete('/team/{team:slug}/projects/{project:slug}/task', [TaskController::class, 'destroy'])->name('task.destroy');
+
+    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
 });

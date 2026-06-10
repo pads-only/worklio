@@ -22,6 +22,12 @@
 
     </div>
 
+    {{-- @if ($errors->updateTask->isNotEmpty())
+    <div class="alert alert-danger">
+        {{ implode(', ', $errors->updateTask->all()) }}
+    </div>
+@endif --}}
+
     {{-- TODO --}}
     @include('team.project.partials.task.todo')
 

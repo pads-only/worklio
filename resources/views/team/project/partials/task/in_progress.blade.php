@@ -88,10 +88,11 @@
                                 Mark Done
                             </button>
                         </form>
-
+                        @can('update', $task)
                         <div class="border-t border-border my-1"></div>
 
                         {{-- ASSIGN --}}
+
                         <button
                             x-data
                             x-on:click="
@@ -132,7 +133,9 @@
                         >
                             Edit
                         </button>
-
+                        @endcan
+                        
+                        @can('delete', $task)
                         <div class="border-t border-border my-1"></div>
 
                         {{-- DELETE --}}
@@ -150,6 +153,7 @@
                         >
                             Delete Task
                         </button>
+                        @endcan
 
                     </x-slot>
 

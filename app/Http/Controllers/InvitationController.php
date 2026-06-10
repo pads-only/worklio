@@ -6,6 +6,7 @@ use App\Models\Invitation;
 use App\Http\Requests\StoreInvitationRequest;
 use App\Http\Requests\UpdateInvitationRequest;
 use App\Models\Team;
+use App\Notifications\InvitationAccepted;
 use Illuminate\Support\Facades\Auth;
 
 class InvitationController extends Controller
@@ -98,6 +99,8 @@ class InvitationController extends Controller
         }
 
         $team->users()->attach(Auth::id(), ['role' => 'member']);
+
+        $team->owner->notify(new InvitationAccepted($team, Auth::user()));
 
         $invitation->delete();
 

@@ -7,6 +7,9 @@ use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Project;
 use App\Models\Team;
+use App\Models\User;
+use App\Notifications\TaskAssigned;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
@@ -17,7 +20,11 @@ class TaskController extends Controller
      */
     public function index(Team $team, Project $project)
     {
+
+        // Gate::authorize('viewAny', Task::class);
+
         $tasks = Task::with('project')->latest()->get();
+
         return view('team.task.index', compact(['team', 'project', 'tasks']));
     }
 
@@ -26,7 +33,6 @@ class TaskController extends Controller
      */
     public function create(Team $team, Project $project)
     {
-        // Gate::authorize('create');
         Gate::authorize('create', Task::class);
 
         return view('team.task.create', compact(['team', 'project']));
@@ -53,28 +59,12 @@ class TaskController extends Controller
         return redirect()->route('project.show', compact(['team', 'project']))->with('success', 'New task has been created!');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Task $task)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Task $task)
-    {
-        //
-    }
 
     /**
      * Update the specified resource in storage.
      */
     public function update(UpdateTaskRequest $request, Team $team, Project $project)
     {
-
         $task = Task::where('id', $request->task_id)->first();
 
         Gate::authorize('update', $task);
@@ -89,32 +79,44 @@ class TaskController extends Controller
         return redirect()->back()->with('success', 'Task status has been updated!');
     }
 
-    public function updateTodo(UpdateTaskRequest $request, Team $team, Project $project, Task $task)
+    public function updateTodo(Request $request, Team $team, Project $project, Task $task)
+    {
+        // Gate::authorize('updateTodo', $task);
+
+        $task->update(['status' => $request->status]);
+
+        return redirect()->back()->with('success', 'Task status has been updated!');
+    }
+
+    public function updateInProgress(Request $request, Team $team, Project $project, Task $task)
     {
         $task->update(['status' => $request->status]);
 
         return redirect()->back()->with('success', 'Task status has been updated!');
     }
 
-    public function updateInProgress(UpdateTaskRequest $request, Team $team, Project $project, Task $task)
+    public function updateDone(Request $request, Team $team, Project $project, Task $task)
     {
         $task->update(['status' => $request->status]);
 
         return redirect()->back()->with('success', 'Task status has been updated!');
     }
 
-    public function updateDone(UpdateTaskRequest $request, Team $team, Project $project, Task $task)
-    {
-        $task->update(['status' => $request->status]);
-
-        return redirect()->back()->with('success', 'Task status has been updated!');
-    }
-
-    public function updateAssign(UpdateTaskRequest $request, Team $team, Project $project)
+    public function updateAssign(Request $request, Team $team, Project $project)
     {
         $task = Task::where('id', $request->task_id)->first();
 
+        $request->validateWithBag('updateAssign', [
+            'assigned_to' => ['nullable', 'exists:users,id']
+        ]);
+
         $task->update(['assigned_to' => $request->assigned_to]);
+
+        $user = User::find($request->assigned_to);
+
+        if ($user->id !== Auth::id()) {
+            $user->notify(new TaskAssigned($task));
+        };
 
         return redirect()->back()->with('success', 'Task has been assigned!');
     }
@@ -123,11 +125,15 @@ class TaskController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy()
+    public function destroy(Request $request)
     {
-        Gate::authorize('delete', Task::class);
-
         $task = Task::where('id', request()->task_id)->first();
+
+        Gate::authorize('delete', $task);
+
+        $request->validateWithBag('deleteTask', [
+            'name' => ['required', 'string', 'in:' . $task->name]
+        ]);
 
         $task->delete();
 

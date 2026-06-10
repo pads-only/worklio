@@ -1,11 +1,14 @@
 <x-modal
     name="edit-task"
+    :show="$errors->updateTask->isNotEmpty()"
     focusable
     >
 
     <form
         method="POST"
         action="{{ route('task.update', [$team->slug, $project->slug]) }}"
+        x-data="{ submitting: false, confirmName: '' }"
+        @submit.prevent="submitting = true; $el.submit()"
     >
         @csrf
         @method('PATCH')
@@ -38,11 +41,11 @@
                     name="name"
                     class="mt-2 w-full"
                     x-bind:value="selectedTask?.name"
-                    required
+                    {{-- required --}}
                 />
 
                 <x-input-error
-                    :messages="$errors->get('name')"
+                    :messages="$errors->updateTask->first('name')"
                     class="mt-2"
                 />
 
@@ -64,7 +67,7 @@
                 ></textarea>
 
                 <x-input-error
-                    :messages="$errors->get('description')"
+                    :messages="$errors->updateTask->first('description')"
                     class="mt-2"
                 />
 
@@ -99,7 +102,7 @@
                 </select>
 
                 <x-input-error
-                    :messages="$errors->get('status')"
+                    :messages="$errors->updateTask->first('status')"
                     class="mt-2"
                 />
 
@@ -121,7 +124,7 @@
                 >
 
                 <x-input-error
-                    :messages="$errors->get('due_date')"
+                    :messages="$errors->updateTask->first('due_date')"
                     class="mt-2"
                 />
 
