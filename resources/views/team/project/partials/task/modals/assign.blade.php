@@ -1,5 +1,6 @@
 <x-modal
     name="assign-task"
+    :show="$errors->updateAssign->isNotEmpty()"
     focusable
     >
 
@@ -71,7 +72,7 @@
                     name="assigned_to"
                     class="mt-2 block w-full rounded-lg border-border bg-background"
                     x-bind:value="selectedTask?.assigned_to?.id"
-                    required
+                    {{-- required --}}
                 >
                     <option value="">
                         Select member

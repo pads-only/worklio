@@ -41,6 +41,12 @@ class TaskPolicy
     {
         return Auth::user() && $user->teams()->where('team_user.role', 'owner')->exists();;
     }
+    // public function updateTodo(User $user, Task $task): bool
+    // {
+    //     return Auth::user() && $user->teams()->where('team_user.role', 'owner')->exists();;
+    // }
+
+
 
     /**
      * Determine whether the user can delete the model.

@@ -89,68 +89,73 @@
                             </button>
                         </form>
 
-                        <div class="border-t border-border my-1"></div>
+                        @can('update', $task)
+                            <div class="border-t border-border my-1"></div>
 
-                        {{-- ASSIGN --}}
-                        <button
-                            x-data
-                            x-on:click="
-                            selectedTask = {
-                                id: {{ $task->id }},
-                                name: '{{ addslashes($task->name) }}',
+                            {{-- ASSIGN --}}
+                            <button
+                                disabled
+                                x-data
+                                x-on:click="
+                                selectedTask = {
+                                    id: {{ $task->id }},
+                                    name: '{{ addslashes($task->name) }}',
 
-                                assigned_to: {{ $task->assignee ? json_encode([
-                                    'id' => $task->assignee->id,
-                                    'name' => $task->assignee->first_name . ' ' . $task->assignee->last_name,
-                                ]) : 'null' }}
-                            };
-                            assignedTo = {
-                                id: {{ $task->id }},
-                                name: '{{ addslashes($task->name) }}'
-                            };
-                            $dispatch('open-modal', 'assign-task')"
-                            class="w-full px-4 py-2 text-left text-sm hover:bg-muted"
-                        >
-                            {{ $task->assignee ? 'Reassign Member' : 'Assign Member' }}
-                        </button>
+                                    assigned_to: {{ $task->assignee ? json_encode([
+                                        'id' => $task->assignee->id,
+                                        'name' => $task->assignee->first_name . ' ' . $task->assignee->last_name,
+                                    ]) : 'null' }}
+                                };
+                                assignedTo = {
+                                    id: {{ $task->id }},
+                                    name: '{{ addslashes($task->name) }}'
+                                };
+                                $dispatch('open-modal', 'assign-task')"
+                                class="w-full px-4 py-2 text-left text-sm hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 diabled:hover:bg-transparent"
+                            >
+                                {{ $task->assignee ? 'Reassign Member' : 'Assign Member' }}
+                            </button>
 
-                        {{-- EDIT --}}
-                        <button
-                            x-data
-                            x-on:click="
+                            {{-- EDIT --}}
+                            <button
+                                disabled
+                                x-data
+                                x-on:click="
+                                    selectedTask = @js([
+                                        'id' => $task->id,
+                                        'name' => $task->name,
+                                        'description' => $task->description,
+                                        'status' => $task->status,
+                                        'due_date' => optional($task->due_date)->format('Y-m-d'),
+                                    ]);
+
+                                    $dispatch('open-modal', 'edit-task');
+                                "
+                                class="w-full px-4 py-2 text-left text-sm hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 diabled:hover:bg-transparent"
+                            >
+                                Edit
+                            </button>
+                        @endcan
+
+                        @can('delete', $task)
+                            <div class="border-t border-border my-1"></div>
+
+                            {{-- DELETE --}}
+                            <button
+                                x-on:click="
                                 selectedTask = @js([
                                     'id' => $task->id,
                                     'name' => $task->name,
-                                    'description' => $task->description,
-                                    'status' => $task->status,
-                                    'due_date' => optional($task->due_date)->format('Y-m-d'),
                                 ]);
 
-                                $dispatch('open-modal', 'edit-task');
-                            "
-                            class="w-full px-4 py-2 text-left text-sm hover:bg-muted"
-                        >
-                            Edit
-                        </button>
+                                confirmName = '';
 
-                        <div class="border-t border-border my-1"></div>
-
-                        {{-- DELETE --}}
-                        <button
-                            x-on:click="
-                            selectedTask = @js([
-                                'id' => $task->id,
-                                'name' => $task->name,
-                            ]);
-
-                            confirmName = '';
-
-                            $dispatch('open-modal', 'confirm-delete-task');"
-                            class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-muted"
-                        >
-                            Delete Task
-                        </button>
-
+                                $dispatch('open-modal', 'confirm-delete-task');"
+                                class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-muted"
+                            >
+                                Delete Task
+                            </button>
+                        @endcan
                     </x-slot>
 
                 </x-dropdown>

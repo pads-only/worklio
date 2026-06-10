@@ -1,4 +1,4 @@
-<x-modal name="confirm-delete-task" focusable>
+<x-modal name="confirm-delete-task" :show="$errors->deleteTask->isNotEmpty()"  focusable>
     <form
         method="POST"
         action="{{ route('task.destroy', [$team->slug, $project->slug]) }}"

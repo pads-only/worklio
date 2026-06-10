@@ -82,13 +82,6 @@ class TeamController extends Controller
         return view('team.show', compact('team', 'projects'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Team $team)
-    {
-        //
-    }
 
     /**
      * Update the specified resource in storage.

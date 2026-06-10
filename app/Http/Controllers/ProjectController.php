@@ -24,25 +24,6 @@ class ProjectController extends Controller
         return view('team.project.index', compact('team', 'projects'));
     }
 
-
-    // public function tasks(Team $team, Project $project): View
-    // {
-    //     $tasks = $project->tasks()
-    //         ->where('assigned_to', Auth::id())
-    //         ->latest()
-    //         ->get()
-    //         ->groupBy('status');
-
-    //     // dd($tasks);
-
-    //     return view('team.project.task', [
-    //         'team' => $team,
-    //         'project' => $project,
-    //         'todoTasks' => $tasks->get('todo', collect()),
-    //         'inProgressTasks' => $tasks->get('in_progress', collect()),
-    //         'doneTasks' => $tasks->get('done', collect()),
-    //     ]);
-    // }
     public function tasks(Team $team, Project $project): View
     {
         $tasks = $project->tasks()
@@ -62,8 +43,6 @@ class ProjectController extends Controller
             'doneTasks' => $tasks->get('done', collect()),
         ]);
     }
-
-
 
     /**
      * Show the form for creating a new resource.
